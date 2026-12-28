@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolbox: five handy tools in one app</title>
+<link rel="icon" href="app-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f3f8f6;--ink:#15261f}
+@media (prefers-color-scheme:dark){:root{--bg:#10241e;--ink:#eef7f3}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:48px 20px}
+h1{font-size:clamp(40px,10vw,68px);line-height:1;margin:0 0 16px}
+.downloads a{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;margin:8px 0;border:2px solid #1f5c4d;color:inherit;text-decoration:none;font-weight:800}
+.downloads a.mine{background:#ffd93d;border-color:#ffd93d;color:#15261f}
+.downloads span{font-weight:400}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>Five tools. One Toolbox.</h1>
+<p>An autoclicker, translator, clipboard history, timer and quick notes in one small desktop app.</p>
+<div class="downloads">
+<a data-end=".exe" data-os="Win">Windows <span>.exe</span></a>
+<a data-end=".dmg" data-os="Mac">Mac <span>.dmg</span></a>
+<a data-end=".rpm">Fedora <span>.rpm</span></a>
+<a data-end=".deb">Ubuntu and Debian <span>.deb</span></a>
+<a data-end=".AppImage" data-os="Linux">Other Linux <span>.AppImage</span></a>
+</div>
+<p id="status">Looking for the latest version…</p>
+<p>The autoclicker doesn’t work on Wayland. Translator text is sent to MyMemory. The app isn’t signed by a paid developer account, so Windows or Mac may warn you before opening it.</p>
+<p><a id="all">All releases</a></p>
+</main>
+<script>
+const owner = location.hostname.split('.')[0];
+const repo = location.pathname.split('/')[1] || location.hostname;
+const page = `https://github.com/${owner}/${repo}/releases`;
+const links = [...document.querySelectorAll('.downloads a')];
+links.forEach(a => {
+  a.href = page;
+  if (a.dataset.os && navigator.userAgent.includes(a.dataset.os) && !navigator.userAgent.includes('Android') && !/iPhone|iPad/.test(navigator.userAgent)) a.className = 'mine';
+});
+document.getElementById('all').href = page;
+const status = document.getElementById('status');
+fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`)
+  .then(r => { if (!r.ok) throw r; return r.json(); })
+  .then(release => {
+    links.forEach(a => {
+      const file = release.assets.find(f => f.name.endsWith(a.dataset.end));
+      if (file) a.href = file.browser_download_url;
+    });
+    status.textContent = 'Latest version: ' + release.tag_name;
+  })
+  .catch(() => status.textContent = 'Couldn’t find a published release, so these buttons open the releases page.');
+</script>
+</body>
+</html>
