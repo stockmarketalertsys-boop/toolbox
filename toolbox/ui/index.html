@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Toolbox</title>
+<style>
+:root{color-scheme:light dark}body{font:16px system-ui;margin:0 auto;padding:16px;max-width:640px}
+section{border-top:3px solid #1f5c4d;padding:10px 0}h2{margin:0 0 8px;font-size:18px}
+textarea{width:100%;box-sizing:border-box;min-height:70px}input,select,button{font:inherit;padding:4px 8px}
+li button{display:block;width:100%;text-align:left;margin:2px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}ul{padding:0;list-style:none}
+</style>
+<section><h2>Autoclicker</h2><label>Milliseconds between clicks <input id="ms" type="number" value="200" min="20"></label>
+<button id="start">Start in 3 seconds</button> <button id="stop">Stop (F8)</button><p id="clickStatus"></p></section>
+<section><h2>Translator</h2><textarea id="src" maxlength="450" placeholder="Text is sent to MyMemory to translate"></textarea>
+<select id="from"></select> to <select id="to"></select> <button id="go">Translate</button><p id="out"></p></section>
+<section><h2>Clipboard history</h2><label><input type="checkbox" id="watch"> Record what I copy (cleared on quit)</label><ul id="clips"></ul></section>
+<section><h2>Timer</h2><input id="min" type="number" value="5" min="1"> minutes <button id="run">Start timer</button> <b id="left"></b></section>
+<section><h2>Quick notes</h2><textarea id="notes" placeholder="Saved as you type"></textarea></section>
+<script src="main.js"></script>
