@@ -10,6 +10,13 @@ static RUN: AtomicU64 = AtomicU64::new(0);
 static HOTKEY: AtomicBool = AtomicBool::new(false);
 
 #[tauri::command]
+fn who_am_i() -> (String, String) {
+    let user = std::env::var("USER").or_else(|_| std::env::var("USERNAME"));
+    let computer = gethostname::gethostname().to_string_lossy().into_owned();
+    (computer, user.unwrap_or_else(|_| "Unknown user".into()))
+}
+
+#[tauri::command]
 fn stop_clicking() {
     RUN.fetch_add(1, SeqCst);
 }
@@ -46,6 +53,8 @@ fn start_clicking(ms: u64, app: AppHandle) -> Result<(), String> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(|app| {
             let ok = app.global_shortcut().on_shortcut("F8", |app, _, _| {
@@ -55,7 +64,7 @@ fn main() {
             HOTKEY.store(ok.is_ok(), SeqCst);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![start_clicking, stop_clicking])
+        .invoke_handler(tauri::generate_handler![start_clicking, stop_clicking, who_am_i])
         .run(tauri::generate_context!())
         .expect("failed to start Toolbox");
 }

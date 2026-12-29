@@ -36,7 +36,7 @@ setInterval(async () => {
 }, 1000);
 
 let end = 0;
-$('run').onclick = () => end = Date.now() + Math.max(1, +$('min').value) * 60000;
+$('run').onclick = () => end = Date.now() + Math.max(1, +$('mins').value) * 60000;
 setInterval(() => {
   if (!end) return;
   const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -46,3 +46,37 @@ setInterval(() => {
 
 $('notes').value = localStorage.getItem('notes') || '';
 $('notes').oninput = () => localStorage.setItem('notes', $('notes').value);
+
+core.invoke('who_am_i').then(([pc, user]) => $('me').textContent = pc + ' · ' + user);
+
+const panels = [...document.querySelectorAll('section')], tabs = [...document.querySelectorAll('nav [data-i]')];
+const show = i => {
+  panels.forEach((p, n) => p.hidden = n !== i);
+  tabs.forEach((t, n) => t.classList.toggle('on', n === i));
+  $('title').textContent = panels[i].dataset.name;
+};
+tabs.forEach((t, i) => t.onclick = () => show(i));
+show(0);
+
+const win = window.__TAURI__.window.getCurrentWindow();
+$('min').onclick = () => win.minimize();
+$('max').onclick = () => win.toggleMaximize();
+$('close').onclick = () => win.close();
+
+window.__TAURI__.updater.check().then(update => {
+  if (!update) return;
+  const b = $('update');
+  b.hidden = false;
+  b.textContent = 'Install update ' + update.version;
+  b.onclick = async () => {
+    b.disabled = true;
+    b.textContent = 'Updating…';
+    try {
+      await update.downloadAndInstall();
+      await window.__TAURI__.process.relaunch();
+    } catch {
+      b.disabled = false;
+      b.textContent = 'Update failed. Try again';
+    }
+  };
+}).catch(console.error);
