@@ -2,11 +2,10 @@
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 const nav = document.querySelector('nav'), main = document.querySelector('main');
 const groups = {
-  Everyday: ['Autoclicker', 'Translator', 'Clipboard history', 'Quick notes', 'Password generator', 'Random picker'],
-  Convert: ['File converter', 'Unit converter', 'Color converter', 'Timestamp converter', 'Number bases'],
-  Text: ['Word counter', 'Case converter', 'Line sorter', 'Duplicate remover'],
-  Developer: ['JSON formatter', 'Base64', 'URL encoder', 'UUID generator', 'SHA-256 hash'],
-  'Time and math': ['Timer', 'Stopwatch', 'Age calculator', 'Days between dates', 'Percentage', 'Tip splitter']
+  'My day': ['To-do list', 'Weather', 'Quick notes', 'Shopping list', 'Habit tracker'],
+  Money: ['Expense tracker', 'Calculator', 'Currency converter', 'Tip splitter', 'Discount calculator'],
+  Time: ['Timer', 'Focus timer', 'Stopwatch', 'Days between dates'],
+  Handy: ['Translator', 'Unit converter', 'Image converter', 'Clipboard history', 'Password generator', 'Word counter', 'Random picker', 'Autoclicker']
 };
 const index = name => panels.findIndex(p => p.dataset.name === name);
 let pins = [];

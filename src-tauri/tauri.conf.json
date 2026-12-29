@@ -1,6 +1,6 @@
 {
   "productName": "ToolKit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "identifier": "com.toolbox.desktop",
   "build": {
     "frontendDist": "../ui"
@@ -18,7 +18,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost https://api.mymemory.translated.net"
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost https://api.mymemory.translated.net https://api.frankfurter.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com"
     }
   },
   "bundle": {
