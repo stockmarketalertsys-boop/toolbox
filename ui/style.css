@@ -1,0 +1,34 @@
+:root{color-scheme:dark;--bg:#0e1513;--side:#121b18;--card:#18231f;--field:#0f1815;--line:#2a3a34;--text:#eef5f1;--dim:#93a69e;--accent:#ffd93d;--on:#15221d}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6f2;--side:#e9eee9;--card:#fff;--field:#f6f8f5;--line:#d5ded8;--text:#15221d;--dim:#5d6f67}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+header{position:relative;height:42px;flex:none;display:flex;justify-content:center;align-items:center;background:var(--side);border-bottom:1px solid var(--line);font-weight:700;user-select:none}
+#dots{position:absolute;right:14px;display:flex;gap:9px}#dots button{width:13px;height:13px;padding:0;border:0;border-radius:50%}
+#min{background:#ff9f43}#max{background:#32d74b}#close{background:#ff453a}
+#theme{position:absolute;left:10px;padding:3px 10px;font-size:12px;font-weight:400}
+.grid{flex:1;min-height:0;display:grid;grid-template:"nav title" 74px "nav main" 1fr "me main" auto/224px 1fr}
+nav,#me{background:var(--side);border-right:1px solid var(--line)}
+nav{grid-area:nav;display:flex;flex-direction:column;gap:1px;overflow:auto;padding:10px}
+#me{grid-area:me;padding:10px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+h1{grid-area:title;align-self:end;margin:0;padding:0 28px 12px;font-size:28px;letter-spacing:-.025em}
+main{grid-area:main;overflow:auto;padding:0 28px 28px}
+h3{margin:14px 8px 4px;font-size:12px;font-weight:600;color:var(--dim)}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button{cursor:pointer;background:var(--card)}button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav button{flex:none;text-align:left;background:none;border-color:transparent;padding:6px 10px}
+nav button:hover{background:var(--card);border-color:transparent}
+nav button.on{background:var(--accent);color:var(--on);font-weight:600}
+nav input{flex:none;margin-bottom:6px}
+#update{position:sticky;bottom:0;margin-top:10px;background:var(--accent);color:var(--on);font-weight:700}
+section{max-width:660px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+section>input,section>select,section>button{margin:0 8px 10px 0}
+section>button:first-of-type,#start,#go,#run,#convert{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+textarea{display:block;width:100%;min-height:110px;margin-bottom:12px;resize:vertical}
+textarea[readonly]{margin:4px 0 0;font-family:ui-monospace,monospace}
+ul{padding:0;list-style:none}li button{width:100%;margin:3px 0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#left{font-size:40px;display:block;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.tile{position:relative;display:flex}.tile>button:first-child{flex:1;text-align:left;padding:14px 30px 14px 14px;font-weight:600}
+.tile .pin{position:absolute;right:4px;top:4px;border:0;background:none;padding:2px 6px;color:var(--dim)}
+.tile .pin[aria-pressed=true]{color:var(--accent)}
