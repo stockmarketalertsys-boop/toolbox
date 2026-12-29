@@ -80,3 +80,55 @@ window.__TAURI__.updater.check().then(update => {
     }
   };
 }).catch(console.error);
+
+const parseCsv = text => {
+  const rows = [[]];
+  let cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { rows.at(-1).push(cell); cell = ''; }
+    else if (c === '\n') { rows.at(-1).push(cell); cell = ''; rows.push([]); }
+    else if (c !== '\r') cell += c;
+  }
+  rows.at(-1).push(cell);
+  const [head, ...body] = rows.filter(r => r.length > 1 || r[0]);
+  return body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+};
+
+const toCsv = list => {
+  if (!Array.isArray(list) || !list.length) throw new Error('JSON must be a list of objects.');
+  const head = [...new Set(list.flatMap(Object.keys))];
+  const quote = v => '"' + String((typeof v === 'object' && v ? JSON.stringify(v) : v) ?? '').replaceAll('"', '""') + '"';
+  return [head, ...list.map(o => head.map(h => o[h]))].map(r => r.map(quote).join(',')).join('\n');
+};
+
+$('convert').onclick = async () => {
+  const file = $('file').files[0], kind = $('kind').value, out = t => $('converted').textContent = t;
+  if (!file) return out('Pick a file first.');
+  if (file.size > 20e6) return out('Pick a file under 20 MB.');
+  out('Converting…');
+  try {
+    let blob;
+    if (kind === 'png' || kind === 'jpg') {
+      const image = await createImageBitmap(file);
+      const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height });
+      const ctx = canvas.getContext('2d');
+      if (kind === 'jpg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, image.width, image.height); }
+      ctx.drawImage(image, 0, 0);
+      blob = await new Promise(done => canvas.toBlob(done, kind === 'png' ? 'image/png' : 'image/jpeg', 0.92));
+    } else {
+      const text = (await file.text()).replace(/^\uFEFF/, '');
+      blob = new Blob([kind === 'json' ? JSON.stringify(parseCsv(text), null, 2) : toCsv(JSON.parse(text))]);
+    }
+    const data = Array.from(new Uint8Array(await blob.arrayBuffer()));
+    const name = file.name.replace(/\.[^.]*$/, '') + '.' + kind;
+    out('Saved to ' + await core.invoke('save_converted', { name, data }));
+  } catch (e) {
+    out('Conversion failed: ' + (e.message || e));
+  }
+};

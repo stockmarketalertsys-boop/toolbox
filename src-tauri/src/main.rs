@@ -2,7 +2,7 @@
 use enigo::{Button, Direction, Enigo, Mouse, Settings};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::SeqCst};
 use std::{thread, time::Duration};
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
 // Each start or stop bumps RUN, so an old click thread notices and exits.
@@ -14,6 +14,26 @@ fn who_am_i() -> (String, String) {
     let user = std::env::var("USER").or_else(|_| std::env::var("USERNAME"));
     let computer = gethostname::gethostname().to_string_lossy().into_owned();
     (computer, user.unwrap_or_else(|_| "Unknown user".into()))
+}
+
+#[tauri::command]
+fn save_converted(name: String, data: Vec<u8>, app: AppHandle) -> Result<String, String> {
+    use std::io::Write;
+    let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+    let name = std::path::Path::new(&name).file_name().ok_or("Bad file name")?.to_string_lossy().into_owned();
+    for n in 0..100 {
+        let path = dir.join(if n == 0 { name.clone() } else { format!("{n}-{name}") });
+        // create_new never overwrites an existing file
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut file) => {
+                file.write_all(&data).map_err(|e| e.to_string())?;
+                return Ok(path.display().to_string());
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err("Too many files with that name".into())
 }
 
 #[tauri::command]
@@ -64,7 +84,7 @@ fn main() {
             HOTKEY.store(ok.is_ok(), SeqCst);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![start_clicking, stop_clicking, who_am_i])
+        .invoke_handler(tauri::generate_handler![start_clicking, stop_clicking, who_am_i, save_converted])
         .run(tauri::generate_context!())
         .expect("failed to start Toolbox");
 }
